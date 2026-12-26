@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NHL 2026–2027 Full Season Calendar & AI Hub | Golden Knights Edition</title>
+  <title>NHL 2026–2027 Full Season Calendar & AI Hub v2 | Golden Knights Edition</title>
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Rajdhani -->
@@ -190,13 +190,13 @@
           <select id="teamThemeSelect" class="bg-transparent text-xs sm:text-sm font-semibold focus:outline-none cursor-pointer">
             <option value="VGK" class="bg-slate-900 text-white">Vegas Golden Knights</option>
             <option value="VAN" class="bg-slate-900 text-white">Vancouver Canucks</option>
-            <option value="WSH" class="bg-slate-900 text-white">Washington Capitals</option>
-            <option value="CAR" class="bg-slate-900 text-white">Carolina Hurricanes</option>
-            <option value="BOS" class="bg-slate-900 text-white">Boston Bruins</option>
-            <option value="OTT" class="bg-slate-900 text-white">Ottawa Senators</option>
-            <option value="TOR" class="bg-slate-900 text-white">Toronto Maple Leafs</option>
             <option value="EDM" class="bg-slate-900 text-white">Edmonton Oilers</option>
-            <option value="SEA" class="bg-slate-900 text-white">Seattle Kraken</option>
+            <option value="TOR" class="bg-slate-900 text-white">Toronto Maple Leafs</option>
+            <option value="BOS" class="bg-slate-900 text-white">Boston Bruins</option>
+            <option value="CAR" class="bg-slate-900 text-white">Carolina Hurricanes</option>
+            <option value="WSH" class="bg-slate-900 text-white">Washington Capitals</option>
+            <option value="OTT" class="bg-slate-900 text-white">Ottawa Senators</option>
+            <option value="SJS" class="bg-slate-900 text-white">San Jose Sharks</option>
           </select>
         </div>
 
@@ -228,9 +228,7 @@
     <div class="glass-card rounded-2xl p-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
       <div class="flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0">
         <button onclick="stepMonth(-1)" title="Previous Month" class="w-8 h-8 rounded-xl border bg-black/30 hover:bg-white/10 flex items-center justify-center text-lg font-bold shrink-0 cursor-pointer" style="border-color: var(--border-subtle);">‹</button>
-        <div id="monthTabsBar" class="flex items-center gap-1.5 shrink-0">
-          <!-- Populated dynamically via JS -->
-        </div>
+        <div id="monthTabsBar" class="flex items-center gap-1.5 shrink-0"></div>
         <button onclick="stepMonth(1)" title="Next Month" class="w-8 h-8 rounded-xl border bg-black/30 hover:bg-white/10 flex items-center justify-center text-lg font-bold shrink-0 cursor-pointer" style="border-color: var(--border-subtle);">›</button>
       </div>
 
@@ -295,8 +293,8 @@
           <div class="font-display text-2xl font-bold mt-0.5 text-sky-400" id="kpiUpcoming">0</div>
         </div>
         <div class="glass-card rounded-2xl px-4 py-3">
-          <div class="text-[10px] uppercase tracking-wider font-bold" style="color: var(--text-muted);">Active AI Model</div>
-          <div class="font-display text-lg font-bold mt-1 truncate" style="color: var(--primary);" id="kpiActiveAlgo">Ensemble</div>
+          <div class="text-[10px] uppercase tracking-wider font-bold" style="color: var(--text-muted);">Active Gemini Model</div>
+          <div class="font-display text-base font-bold mt-1 truncate" style="color: var(--primary);" id="kpiActiveModel">gemini-4-helium</div>
         </div>
       </section>
 
@@ -372,36 +370,58 @@
       </section>
     </main>
 
-    <!-- RIGHT COLUMN: GEMINI AI ALGORITHM PREDICTION HUB -->
-    <aside id="aiHubPanel" class="w-full lg:w-[390px] shrink-0 glass-card rounded-2xl p-4 space-y-4 lg:sticky lg:top-[84px] no-print" style="border-color: var(--primary);">
+    <!-- RIGHT COLUMN: UPGRADED GEMINI AI MODEL & ALGORITHM PREDICTION HUB -->
+    <aside id="aiHubPanel" class="w-full lg:w-[400px] shrink-0 glass-card rounded-2xl p-4 space-y-4 lg:sticky lg:top-[84px] no-print" style="border-color: var(--primary);">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="font-display text-xl font-bold flex items-center gap-2">
             <span class="inline-flex w-6 h-6 rounded-lg items-center justify-center text-xs" style="background: var(--primary); color: #000;">✦</span>
             Gemini AI Algorithm Hub
           </h2>
-          <p class="text-[11px] opacity-75">Select 1–6 algorithms to predict & compare.</p>
+          <p class="text-[11px] opacity-75">Next-gen model selector + 6 prediction algorithms.</p>
         </div>
         <button onclick="toggleAiHub()" class="lg:hidden w-7 h-7 rounded-lg bg-white/10 flex items-center justify-center text-xs cursor-pointer">✕</button>
       </div>
 
-      <div class="space-y-2 p-3 rounded-xl bg-black/30 border" style="border-color: var(--border-subtle);">
+      <!-- API Key & Next-Gen Gemini Model Selector -->
+      <div class="space-y-2.5 p-3 rounded-xl bg-black/30 border" style="border-color: var(--border-subtle);">
         <div class="flex items-center justify-between">
           <label class="text-[10px] font-bold uppercase tracking-wider opacity-80">Google Gemini API Key</label>
           <span class="text-[10px] opacity-60">LocalStorage</span>
         </div>
-        <input type="password" id="geminiApiKey" placeholder="AIza... (optional for Demo Mode)"
-               class="w-full rounded-lg px-2.5 py-2 text-xs bg-black/50 border focus:outline-none focus:ring-1"
-               style="border-color: var(--border-subtle); --tw-ring-color: var(--primary);" />
-        <div class="flex items-center gap-2">
-          <select id="geminiModelSelect" class="flex-1 rounded-lg px-2 py-1.5 text-xs bg-black/50 border focus:outline-none" style="border-color: var(--border-subtle);">
-            <option value="gemini-2.5-flash" class="bg-slate-900">gemini-2.5-flash</option>
+        <div class="flex gap-1.5">
+          <input type="password" id="geminiApiKey" placeholder="AIza... (optional for Demo Mode)"
+                 class="flex-1 rounded-lg px-2.5 py-2 text-xs bg-black/50 border focus:outline-none focus:ring-1"
+                 style="border-color: var(--border-subtle); --tw-ring-color: var(--primary);" />
+          <button onclick="saveApiKey()" class="px-3 py-2 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/20 transition cursor-pointer">Save</button>
+        </div>
+
+        <div class="pt-1 space-y-1.5">
+          <label class="text-[10px] font-bold uppercase tracking-wider opacity-80 block">Gemini API Model</label>
+          <select id="geminiModelSelect" onchange="onModelSelectChange()" class="w-full rounded-lg px-2.5 py-2 text-xs bg-black/50 border focus:outline-none" style="border-color: var(--border-subtle);">
+            <option value="gemini-4-helium" class="bg-slate-900">gemini-4-helium (Flagship Reasoning & Simulation)</option>
+            <option value="gemini-4-argon" class="bg-slate-900">gemini-4-argon</option>
+            <option value="gemini-3.8-pro" class="bg-slate-900">gemini-3.8-pro</option>
+            <option value="gemini-3.5-pro" class="bg-slate-900">gemini-3.5-pro</option>
+            <option value="gemini-3.5-flash" class="bg-slate-900">gemini-3.5-flash</option>
+            <option value="gemini-3.5-flash-lite" class="bg-slate-900">gemini-3.5-flash-lite</option>
             <option value="gemini-2.5-pro" class="bg-slate-900">gemini-2.5-pro</option>
+            <option value="gemini-2.5-flash" class="bg-slate-900">gemini-2.5-flash</option>
           </select>
-          <button onclick="saveApiKey()" class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold bg-white/10 hover:bg-white/20 transition cursor-pointer">Save</button>
+        </div>
+
+        <div class="space-y-1">
+          <div class="flex items-center justify-between">
+            <label class="text-[10px] font-bold uppercase tracking-wider opacity-75">Custom Model ID (Overrides Dropdown)</label>
+            <span class="text-[9px] opacity-55">Optional slug</span>
+          </div>
+          <input type="text" id="customModelInput" oninput="updateActiveModelDisplay()" placeholder="e.g. gemini-4-helium-exp"
+                 class="w-full rounded-lg px-2.5 py-1.5 text-xs bg-black/50 border focus:outline-none focus:ring-1"
+                 style="border-color: var(--border-subtle); --tw-ring-color: var(--primary);" />
         </div>
       </div>
 
+      <!-- 6 Prediction Algorithms -->
       <div class="space-y-2">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider opacity-80">Prediction Algorithms</span>
@@ -410,9 +430,10 @@
             <span style="color: var(--primary);" id="selectedAlgoCount">1 selected</span>
           </div>
         </div>
-        <div id="algorithmCards" class="space-y-2 max-h-[340px] overflow-y-auto pr-1"></div>
+        <div id="algorithmCards" class="space-y-2 max-h-[300px] overflow-y-auto pr-1"></div>
       </div>
 
+      <!-- Ensemble Weight Sliders -->
       <div class="p-3 rounded-xl bg-black/30 border space-y-2" style="border-color: var(--border-subtle);">
         <button onclick="document.getElementById('weightSlidersBox').classList.toggle('hidden')" class="w-full flex items-center justify-between text-xs font-bold cursor-pointer">
           <span>Hybrid Ensemble Weight Sliders</span>
@@ -421,6 +442,7 @@
         <div id="weightSlidersBox" class="space-y-2 pt-1 hidden"></div>
       </div>
 
+      <!-- Run Actions -->
       <div class="grid grid-cols-1 gap-2">
         <button onclick="runPredictionsForScope('month')" id="runSelectedBtn" class="metallic-btn rounded-xl py-2.5 text-xs uppercase tracking-wider cursor-pointer">
           Predict Active Month
@@ -449,12 +471,12 @@
 
   <footer class="max-w-[1600px] mx-auto px-4 sm:px-6 py-6 mt-4 border-t text-xs flex flex-col sm:flex-row items-center justify-between gap-2 opacity-70" style="border-color: var(--border-subtle);">
     <div>2026–2027 NHL Full Season Calendar (Oct 2026 – Apr 2027 + May–Jun Playoffs)</div>
-    <div>Single-File HTML/CSS/JS • Vegas Golden Knights Edition • Live NHL API & Gemini AI</div>
+    <div>v2 Single-File HTML/CSS/JS • Next-Gen Gemini Model Selector & 6 AI Algorithms</div>
   </footer>
 
   <script>
     /* =====================================================================
-       CONSTANTS: MONTHS, THEMES, TEAMS, ALGORITHMS
+       CONSTANTS: MONTHS, THEMES (9 Teams incl. SJS), TEAMS, ALGORITHMS
        ===================================================================== */
     const SEASON_MONTHS = [
       { key: '2026-10', label: 'OCT 2026', full: 'October 2026', year: 2026, month: 10 },
@@ -470,13 +492,13 @@
     const TEAM_THEMES = {
       VGK: { name: 'Vegas Golden Knights', primary: '#B4975A', bright: '#DFC282', secondary: '#333F42', accent: '#C8102E', glow: 'rgba(180,151,90,0.34)', bgBody: '#0a0a0c', headerGrad: 'linear-gradient(135deg, #1b2225 0%, #0a0a0c 62%, #2c2313 100%)' },
       VAN: { name: 'Vancouver Canucks', primary: '#00843D', bright: '#22c55e', secondary: '#00205B', accent: '#041C2C', glow: 'rgba(0,132,61,0.34)', bgBody: '#050b14', headerGrad: 'linear-gradient(135deg, #00205B 0%, #050b14 62%, #004d24 100%)' },
-      WSH: { name: 'Washington Capitals', primary: '#CF0A2C', bright: '#ef4444', secondary: '#041E42', accent: '#FFFFFF', glow: 'rgba(207,10,44,0.34)', bgBody: '#07080e', headerGrad: 'linear-gradient(135deg, #041E42 0%, #07080e 60%, #4a0612 100%)' },
-      CAR: { name: 'Carolina Hurricanes', primary: '#CE1126', bright: '#f87171', secondary: '#111111', accent: '#A2AAAD', glow: 'rgba(206,17,38,0.34)', bgBody: '#0b090a', headerGrad: 'linear-gradient(135deg, #33090e 0%, #0b090a 65%, #3a3d40 100%)' },
-      BOS: { name: 'Boston Bruins', primary: '#FFB81C', bright: '#fcd34d', secondary: '#111111', accent: '#FFB81C', glow: 'rgba(255,184,28,0.3)', bgBody: '#0a0906', headerGrad: 'linear-gradient(135deg, #2d2105 0%, #0a0906 65%, #1c1917 100%)' },
-      OTT: { name: 'Ottawa Senators', primary: '#C52032', bright: '#f43f5e', secondary: '#000000', accent: '#C2912C', glow: 'rgba(197,32,50,0.34)', bgBody: '#090707', headerGrad: 'linear-gradient(135deg, #2f090d 0%, #090707 65%, #33260c 100%)' },
-      TOR: { name: 'Toronto Maple Leafs', primary: '#3B82F6', bright: '#60a5fa', secondary: '#00205B', accent: '#FFFFFF', glow: 'rgba(59,130,246,0.34)', bgBody: '#040a18', headerGrad: 'linear-gradient(135deg, #00205B 0%, #040a18 65%, #0c3d8a 100%)' },
       EDM: { name: 'Edmonton Oilers', primary: '#FF4C00', bright: '#fb923c', secondary: '#041E42', accent: '#FF4C00', glow: 'rgba(255,76,0,0.32)', bgBody: '#040a17', headerGrad: 'linear-gradient(135deg, #041E42 0%, #040a17 65%, #471802 100%)' },
-      SEA: { name: 'Seattle Kraken', primary: '#99D9D9', bright: '#c4f1f1', secondary: '#001628', accent: '#E9072B', glow: 'rgba(153,217,217,0.3)', bgBody: '#040c14', headerGrad: 'linear-gradient(135deg, #001628 0%, #040c14 62%, #134e4a 100%)' }
+      TOR: { name: 'Toronto Maple Leafs', primary: '#3B82F6', bright: '#60a5fa', secondary: '#00205B', accent: '#FFFFFF', glow: 'rgba(59,130,246,0.34)', bgBody: '#040a18', headerGrad: 'linear-gradient(135deg, #00205B 0%, #040a18 65%, #0c3d8a 100%)' },
+      BOS: { name: 'Boston Bruins', primary: '#FFB81C', bright: '#fcd34d', secondary: '#111111', accent: '#FFB81C', glow: 'rgba(255,184,28,0.3)', bgBody: '#0a0906', headerGrad: 'linear-gradient(135deg, #2d2105 0%, #0a0906 65%, #1c1917 100%)' },
+      CAR: { name: 'Carolina Hurricanes', primary: '#CE1126', bright: '#f87171', secondary: '#111111', accent: '#A2AAAD', glow: 'rgba(206,17,38,0.34)', bgBody: '#0b090a', headerGrad: 'linear-gradient(135deg, #33090e 0%, #0b090a 65%, #3a3d40 100%)' },
+      WSH: { name: 'Washington Capitals', primary: '#CF0A2C', bright: '#ef4444', secondary: '#041E42', accent: '#FFFFFF', glow: 'rgba(207,10,44,0.34)', bgBody: '#07080e', headerGrad: 'linear-gradient(135deg, #041E42 0%, #07080e 60%, #4a0612 100%)' },
+      OTT: { name: 'Ottawa Senators', primary: '#C52032', bright: '#f43f5e', secondary: '#000000', accent: '#C2912C', glow: 'rgba(197,32,50,0.34)', bgBody: '#090707', headerGrad: 'linear-gradient(135deg, #2f090d 0%, #090707 65%, #33260c 100%)' },
+      SJS: { name: 'San Jose Sharks', primary: '#006D75', bright: '#2dd4bf', secondary: '#000000', accent: '#EA7200', glow: 'rgba(0,109,117,0.38)', bgBody: '#040a0c', headerGrad: 'linear-gradient(135deg, #00383d 0%, #040a0c 62%, #3a1d00 100%)' }
     };
 
     const TEAM_NAMES = {
@@ -502,10 +524,10 @@
     };
 
     const ALGORITHMS = [
-      { id: 'elo', name: 'Elo Rating Model', short: 'Elo', conf: 78, desc: 'Ratings differential + home-ice advantage + fatigue penalty.' },
+      { id: 'elo', name: 'Elo Rating', short: 'Elo', conf: 78, desc: 'Ratings differential + home-ice advantage + fatigue penalty.' },
       { id: 'xg', name: 'xG Poisson Simulator', short: 'xG Sim', conf: 82, desc: '10k-iteration scoreline distribution from expected goals proxies.' },
-      { id: 'special', name: 'Special Teams (PP/PK)', short: 'PP/PK', conf: 71, desc: 'Power-play efficiency, penalty kill, and PIM volatility.' },
-      { id: 'momentum', name: 'Momentum & Rest / Back-to-Back', short: 'Form', conf: 75, desc: 'Recent streak, rest days differential, and travel burden.' },
+      { id: 'special', name: 'Special Teams', short: 'PP/PK', conf: 71, desc: 'Power-play efficiency, penalty kill, and PIM volatility.' },
+      { id: 'momentum', name: 'Momentum/Rest', short: 'Form', conf: 75, desc: 'Recent streak, rest days differential, and travel burden.' },
       { id: 'playoff', name: 'OT/SO Specialist', short: 'OT/SO', conf: 73, desc: 'Tight 1-goal variance, 3-on-3 OT odds, and clutch goaltending.' },
       { id: 'ensemble', name: 'Hybrid Ensemble Consensus', short: 'Ensemble', conf: 88, desc: 'Weighted combination of all 5 models using your sliders.' }
     ];
@@ -526,10 +548,10 @@
         // November 2026 (Finals)
         { id: '2026-11-05-EDM-VGK', date: '2026-11-05', time: '8:00 PM MST', away: 'EDM', home: 'VGK', awayScore: 3, homeScore: 5, status: 'FINAL', venue: 'T-Mobile Arena', event: 'Pacific Rivalry' },
         { id: '2026-11-11-TOR-BOS', date: '2026-11-11', time: '5:00 PM MST', away: 'TOR', home: 'BOS', awayScore: 2, homeScore: 3, status: 'FINAL/OT', venue: 'TD Garden', event: 'Atlantic Clash' },
-        { id: '2026-11-18-VAN-SEA', date: '2026-11-18', time: '8:00 PM MST', away: 'VAN', home: 'SEA', awayScore: 4, homeScore: 1, status: 'FINAL', venue: 'Climate Pledge Arena', event: 'Cascadia Rivalry' },
+        { id: '2026-11-18-VAN-SJS', date: '2026-11-18', time: '8:00 PM MST', away: 'VAN', home: 'SJS', awayScore: 4, homeScore: 1, status: 'FINAL', venue: 'SAP Center', event: 'Pacific Matchup' },
         { id: '2026-11-26-WSH-CAR', date: '2026-11-26', time: '5:00 PM MST', away: 'WSH', home: 'CAR', awayScore: 2, homeScore: 5, status: 'FINAL', venue: 'Lenovo Center', event: '' },
 
-        // December 2026 (Verified Finals + Boxing Day Live/Upcoming)
+        // December 2026
         { id: '2026-12-01-VGK-LAK', date: '2026-12-01', time: '8:00 PM MST', away: 'VGK', home: 'LAK', awayScore: 3, homeScore: 4, status: 'FINAL', venue: 'Crypto.com Arena', event: '' },
         { id: '2026-12-03-UTA-VGK', date: '2026-12-03', time: '8:00 PM MST', away: 'UTA', home: 'VGK', awayScore: 1, homeScore: 6, status: 'FINAL', venue: 'T-Mobile Arena', event: '' },
         { id: '2026-12-08-VGK-MTL', date: '2026-12-08', time: '5:00 PM MST', away: 'VGK', home: 'MTL', awayScore: 5, homeScore: 3, status: 'FINAL', venue: 'Bell Centre', event: '' },
@@ -549,26 +571,19 @@
         { id: '2026-12-29-VGK-CHI', date: '2026-12-29', time: '6:00 PM MST', away: 'VGK', home: 'CHI', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'United Center', event: '' },
         { id: '2026-12-31-STL-VGK', date: '2026-12-31', time: '1:00 PM MST', away: 'STL', home: 'VGK', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'T-Mobile Arena', event: 'NYE Matinee' },
 
-        // January 2027 (Winter Classic + All-Star Break marker)
+        // January – April 2027
         { id: '2027-01-01-COL-UTA', date: '2027-01-01', time: '1:00 PM MST', away: 'COL', home: 'UTA', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Rice-Eccles Stadium', event: '2027 NHL Winter Classic' },
-        { id: '2027-01-16-VGK-SEA', date: '2027-01-16', time: '8:00 PM MST', away: 'VGK', home: 'SEA', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Climate Pledge Arena', event: 'Pacific Matchup' },
+        { id: '2027-01-16-VGK-SJS', date: '2027-01-16', time: '8:00 PM MST', away: 'VGK', home: 'SJS', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'SAP Center', event: 'Pacific Matchup' },
         { id: '2027-01-29-EAST-WEST', date: '2027-01-29', time: 'All Day', away: 'EAST', home: 'WEST', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'All-Star Break (Jan 29–31)', event: 'All-Star Showcase' },
-
-        // February 2027 (Stadium Series + Rivalry Week)
         { id: '2027-02-13-EDM-VAN', date: '2027-02-13', time: '8:00 PM MST', away: 'EDM', home: 'VAN', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Rogers Arena', event: 'Rivalry Week' },
         { id: '2027-02-20-VGK-DAL', date: '2027-02-20', time: '5:00 PM MST', away: 'VGK', home: 'DAL', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'AT&T Stadium', event: '2027 Stadium Series' },
-
-        // March 2027 (Trade Deadline + Playoff Push)
         { id: '2027-03-05-TOR-OTT', date: '2027-03-05', time: '5:00 PM MST', away: 'TOR', home: 'OTT', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Canadian Tire Centre', event: 'Trade Deadline Day' },
         { id: '2027-03-20-VGK-EDM', date: '2027-03-20', time: '8:00 PM MST', away: 'VGK', home: 'EDM', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Rogers Place', event: 'Playoff Push' },
-
-        // April 2027 (Regular Season Finale)
         { id: '2027-04-10-BOS-TOR', date: '2027-04-10', time: '5:00 PM MST', away: 'BOS', home: 'TOR', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'Scotiabank Arena', event: 'Regular Season Finale' },
         { id: '2027-04-10-COL-VGK', date: '2027-04-10', time: '8:00 PM MST', away: 'COL', home: 'VGK', awayScore: null, homeScore: null, status: 'UPCOMING', venue: 'T-Mobile Arena', event: 'Regular Season Finale' }
       ];
 
-      // Add rich procedural games across every month Oct 2026 – Apr 2027
-      const coreTeams = ['VGK', 'VAN', 'WSH', 'CAR', 'BOS', 'OTT', 'TOR', 'EDM', 'SEA', 'COL', 'DAL', 'FLA', 'NYR', 'LAK', 'MIN', 'WPG', 'MTL', 'NJD'];
+      const coreTeams = ['VGK', 'VAN', 'EDM', 'TOR', 'BOS', 'CAR', 'WSH', 'OTT', 'SJS', 'COL', 'DAL', 'FLA', 'NYR', 'LAK', 'MIN', 'WPG', 'MTL', 'NJD'];
       const usedIds = new Set(marquee.map(g => g.id));
       const allGames = [...marquee];
       const times = ['5:00 PM MST', '6:00 PM MST', '7:00 PM MST', '7:30 PM MST', '8:00 PM MST'];
@@ -588,7 +603,7 @@
           const day = mc.start + ((i * 3 + mIdx * 2) % (mc.end - mc.start + 1));
           const dd = String(day).padStart(2, '0');
           const date = `${mc.ym}-${dd}`;
-          if (date === '2026-12-26') continue; // keep Dec 26 crisp
+          if (date === '2026-12-26') continue;
 
           const away = coreTeams[(i * 5 + mIdx * 3) % coreTeams.length];
           let home = coreTeams[(i * 5 + mIdx * 3 + 7) % coreTeams.length];
@@ -625,35 +640,58 @@
     }
 
     /* =====================================================================
-       STATE & INITIALIZATION
+       STATE & MODEL HELPERS
        ===================================================================== */
     let games = [];
     let activeTheme = 'VGK';
-    let activeMonth = '2026-12'; // Default to Dec 2026 (Today)
-    let viewMode = 'grid'; // 'grid' | 'week' | 'agenda'
+    let activeMonth = '2026-12';
+    let viewMode = 'grid';
     let selectedAlgos = ['ensemble'];
     let algoWeights = { elo: 25, xg: 30, special: 15, momentum: 15, playoff: 15 };
     let predictionsByAlgo = {};
 
+    function getActiveModelId() {
+      const custom = document.getElementById('customModelInput').value.trim();
+      return custom || document.getElementById('geminiModelSelect').value;
+    }
+
+    function updateActiveModelDisplay() {
+      const modelId = getActiveModelId();
+      document.getElementById('kpiActiveModel').textContent = modelId;
+      localStorage.setItem('nhl_v2_gemini_model', document.getElementById('geminiModelSelect').value);
+      localStorage.setItem('nhl_v2_custom_model', document.getElementById('customModelInput').value.trim());
+    }
+
+    function onModelSelectChange() {
+      updateActiveModelDisplay();
+      showToast(`Active Gemini model set to ${getActiveModelId()}`, 'info');
+    }
+
     function initApp() {
-      const savedGames = localStorage.getItem('nhl_full_2627_games');
+      const savedGames = localStorage.getItem('nhl_v2_2627_games');
       games = savedGames ? JSON.parse(savedGames) : buildFullSeasonSeed();
 
-      const savedPreds = localStorage.getItem('nhl_full_2627_preds');
+      const savedPreds = localStorage.getItem('nhl_v2_2627_preds');
       if (savedPreds) predictionsByAlgo = JSON.parse(savedPreds);
 
-      activeTheme = localStorage.getItem('nhl_full_2627_theme') || 'VGK';
+      activeTheme = localStorage.getItem('nhl_v2_2627_theme') || 'VGK';
       document.getElementById('teamThemeSelect').value = activeTheme;
 
-      const savedKey = localStorage.getItem('nhl_full_2627_gemini_key') || '';
+      const savedKey = localStorage.getItem('nhl_v2_gemini_key') || '';
       document.getElementById('geminiApiKey').value = savedKey;
+
+      const savedModel = localStorage.getItem('nhl_v2_gemini_model');
+      if (savedModel) document.getElementById('geminiModelSelect').value = savedModel;
+      const savedCustom = localStorage.getItem('nhl_v2_custom_model');
+      if (savedCustom) document.getElementById('customModelInput').value = savedCustom;
 
       populateTeamFilter();
       renderMonthTabs();
       renderAlgorithmCards();
       renderWeightSliders();
       applyTeamTheme(activeTheme);
-      setUiMode(localStorage.getItem('nhl_full_2627_ui_mode') || 'dark');
+      updateActiveModelDisplay();
+      setUiMode(localStorage.getItem('nhl_v2_ui_mode') || 'dark');
       setViewMode('grid');
       updateKPIs();
       renderSeasonOverview();
@@ -671,7 +709,7 @@
     }
 
     /* =====================================================================
-       MONTH-BY-MONTH NAVIGATION & SEASON OVERVIEW
+       MONTH NAVIGATION & OVERVIEW
        ===================================================================== */
     function renderMonthTabs() {
       const bar = document.getElementById('monthTabsBar');
@@ -756,7 +794,7 @@
     function applyTeamTheme(code) {
       const t = TEAM_THEMES[code] || TEAM_THEMES.VGK;
       activeTheme = code;
-      localStorage.setItem('nhl_full_2627_theme', code);
+      localStorage.setItem('nhl_v2_2627_theme', code);
 
       const r = document.documentElement.style;
       r.setProperty('--primary', t.primary);
@@ -786,7 +824,7 @@
         if (mode === 'rainbow') document.body.classList.add('ui-rainbow');
         applyTeamTheme(activeTheme);
       }
-      localStorage.setItem('nhl_full_2627_ui_mode', mode);
+      localStorage.setItem('nhl_v2_ui_mode', mode);
       ['Dark', 'Light', 'Rainbow'].forEach(m => {
         const el = document.getElementById('btnMode' + m);
         el.style.background = m.toLowerCase() === mode ? 'var(--primary)' : 'transparent';
@@ -854,7 +892,7 @@
     }
 
     /* =====================================================================
-       AI ALGORITHMS & PREDICTION ENGINE
+       AI ALGORITHMS & NEXT-GEN GEMINI API PREDICTION ENGINE
        ===================================================================== */
     function renderAlgorithmCards() {
       const box = document.getElementById('algorithmCards');
@@ -877,10 +915,7 @@
           </div>
         `;
       }).join('');
-
       document.getElementById('selectedAlgoCount').textContent = `${selectedAlgos.length} selected`;
-      const first = ALGORITHMS.find(a => a.id === selectedAlgos[0]);
-      document.getElementById('kpiActiveAlgo').textContent = selectedAlgos.length > 1 ? `${selectedAlgos.length} Models` : (first?.short || 'None');
     }
 
     function toggleAlgorithm(id) {
@@ -921,12 +956,12 @@
 
     function saveApiKey() {
       const k = document.getElementById('geminiApiKey').value.trim();
-      localStorage.setItem('nhl_full_2627_gemini_key', k);
+      localStorage.setItem('nhl_v2_gemini_key', k);
       showToast(k ? 'Gemini API key saved locally!' : 'API key cleared.', 'success');
     }
 
-    function simulateGameForAlgo(g, algoId) {
-      const hash = [...(g.id + algoId)].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+    function simulateGameForAlgo(g, algoId, modelId) {
+      const hash = [...(g.id + algoId + modelId)].reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
       const homeWinPct = 32 + (hash % 46);
       const otProb = algoId === 'playoff' ? 28 + (hash % 22) : 15 + (hash % 20);
       const homeScore = Math.max(1, 2 + ((homeWinPct - 50) > 8 ? 2 : (homeWinPct > 48 ? 1 : 0)));
@@ -942,10 +977,15 @@
         playoff: `Tight checking game (${otProb}% OT/SO chance); goalie duel likely.`,
         ensemble: `Consensus across weighted models favors ${homeWinPct >= 50 ? g.home : g.away} (O/U ${overUnder}).`
       };
-      return { awayScore: finalA, homeScore: finalH, homeWinPct, otProb, overUnder, upset: homeWinPct < 42, note: notes[algoId] || notes.ensemble };
+      return {
+        awayScore: finalA, homeScore: finalH, homeWinPct, otProb, overUnder,
+        upset: homeWinPct < 42, model: modelId, source: 'Demo Sim',
+        note: notes[algoId] || notes.ensemble
+      };
     }
 
     function runOfflineSimulation(scope, singleGameId = null) {
+      const modelId = getActiveModelId();
       let targets = [];
       if (singleGameId) targets = games.filter(g => g.id === singleGameId);
       else if (scope === 'week') targets = games.filter(g => g.date >= '2026-12-26' && g.date <= '2027-01-02' && g.status !== 'FINAL');
@@ -955,25 +995,25 @@
 
       selectedAlgos.forEach(algoId => {
         if (!predictionsByAlgo[algoId]) predictionsByAlgo[algoId] = {};
-        targets.forEach(g => { predictionsByAlgo[algoId][g.id] = simulateGameForAlgo(g, algoId); });
+        targets.forEach(g => { predictionsByAlgo[algoId][g.id] = simulateGameForAlgo(g, algoId, modelId); });
       });
 
-      localStorage.setItem('nhl_full_2627_preds', JSON.stringify(predictionsByAlgo));
+      localStorage.setItem('nhl_v2_2627_preds', JSON.stringify(predictionsByAlgo));
       renderCalendar();
       renderComparisonTable();
       if (singleGameId) openGameDrawer(singleGameId);
-      showToast(`Simulated ${targets.length} game(s) across ${selectedAlgos.length} algorithm(s)!`, 'success');
+      showToast(`Simulated ${targets.length} game(s) with ${modelId} (${selectedAlgos.length} algorithm(s)).`, 'success');
     }
 
     async function runPredictionsForScope(scope, singleGameId = null) {
+      const modelId = getActiveModelId();
       const apiKey = document.getElementById('geminiApiKey').value.trim();
       if (!apiKey) {
-        showToast('No Gemini API key entered — running Instant Demo Simulation.', 'info');
+        showToast(`No Gemini API key entered — running Demo Sim attributed to ${modelId}.`, 'info');
         return runOfflineSimulation(scope, singleGameId);
       }
 
-      localStorage.setItem('nhl_full_2627_gemini_key', apiKey);
-      const model = document.getElementById('geminiModelSelect').value;
+      localStorage.setItem('nhl_v2_gemini_key', apiKey);
       const targets = singleGameId
         ? games.filter(g => g.id === singleGameId)
         : scope === 'week'
@@ -984,32 +1024,37 @@
 
       const btn = document.getElementById('runSelectedBtn');
       btn.disabled = true;
-      btn.textContent = 'Running Gemini AI...';
+      btn.textContent = `Running ${modelId}...`;
 
       try {
         for (const algoId of selectedAlgos) {
           const algo = ALGORITHMS.find(a => a.id === algoId);
-          const prompt = `Predict these 2026-2027 NHL matchups using the "${algo.name}" model (${algo.desc}).
+          const prompt = `Predict these 2026-2027 NHL matchups using the "${algo.name}" model (${algo.desc}) with ensemble weights ${JSON.stringify(algoWeights)}.
 Return ONLY a valid JSON array with objects:
 "id", "awayScore" (int), "homeScore" (int), "homeWinPct" (int 0-100), "otProb" (int 0-100), "overUnder" (number), "upset" (boolean), "note" (1 sentence).
 Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away, home: g.home })))}`;
 
-          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelId)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: 'application/json' } })
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              generationConfig: { responseMimeType: 'application/json' }
+            })
           });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           const data = await res.json();
           const parsed = JSON.parse(data.candidates?.[0]?.content?.parts?.[0]?.text || '[]');
           if (!predictionsByAlgo[algoId]) predictionsByAlgo[algoId] = {};
-          parsed.forEach(p => { predictionsByAlgo[algoId][p.id] = p; });
+          parsed.forEach(p => {
+            predictionsByAlgo[algoId][p.id] = { ...p, model: modelId, source: 'Live API' };
+          });
         }
-        localStorage.setItem('nhl_full_2627_preds', JSON.stringify(predictionsByAlgo));
+        localStorage.setItem('nhl_v2_2627_preds', JSON.stringify(predictionsByAlgo));
         renderCalendar();
         renderComparisonTable();
         if (singleGameId) openGameDrawer(singleGameId);
-        showToast(`Gemini AI predictions complete!`, 'success');
+        showToast(`Live ${modelId} predictions complete!`, 'success');
       } catch (err) {
         showToast(`Gemini API error (${err.message}) — running Demo Sim fallback.`, 'error');
         runOfflineSimulation(scope, singleGameId);
@@ -1021,7 +1066,7 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
 
     function clearAllPredictions() {
       predictionsByAlgo = {};
-      localStorage.removeItem('nhl_full_2627_preds');
+      localStorage.removeItem('nhl_v2_2627_preds');
       renderCalendar();
       renderComparisonTable();
       showToast('Cleared all predictions.', 'info');
@@ -1166,8 +1211,8 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
             if (!p) return '';
             const a = ALGORITHMS.find(x => x.id === aId);
             return `<div class="flex items-center justify-between text-[10px] px-2 py-0.5 rounded bg-black/35 border mt-1" style="border-color: var(--border-subtle);">
-              <span class="opacity-80">✦ ${a.short}</span>
-              <span class="font-bold" style="color: var(--primary-bright);">${p.awayScore}-${p.homeScore} (${p.homeWinPct}% H)</span>
+              <span class="opacity-80 truncate pr-1">✦ ${a.short} • ${p.model || ''}</span>
+              <span class="font-bold shrink-0" style="color: var(--primary-bright);">${p.awayScore}-${p.homeScore} (${p.homeWinPct}% H)</span>
             </div>`;
           }).join('');
 
@@ -1212,7 +1257,7 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
             <td class="py-2.5 px-3 font-display text-base font-bold whitespace-nowrap">${g.away} @ ${g.home}</td>
             <td class="py-2.5 px-3 font-display text-base font-bold text-center">${score}</td>
             <td class="py-2.5 px-3 text-xs opacity-75 hidden sm:table-cell">${g.event || g.venue}</td>
-            <td class="py-2.5 px-3 text-xs font-semibold text-right" style="color: var(--primary);">${p ? `✦ ${p.awayScore}-${p.homeScore}` : '—'}</td>
+            <td class="py-2.5 px-3 text-xs font-semibold text-right" style="color: var(--primary);">${p ? `✦ ${p.awayScore}-${p.homeScore} (${p.model || ''})` : '—'}</td>
           </tr>
         `;
       }).join('');
@@ -1255,7 +1300,11 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
         const cols = selectedAlgos.map(aId => {
           const p = predictionsByAlgo[aId]?.[id];
           if (!p) return `<td class="py-2 px-3 opacity-40">—</td>`;
-          return `<td class="py-2 px-3"><span class="font-bold" style="color: var(--primary-bright);">${p.awayScore}-${p.homeScore}</span> <span class="opacity-70">${p.homeWinPct}% H</span></td>`;
+          return `<td class="py-2 px-3">
+            <span class="font-bold" style="color: var(--primary-bright);">${p.awayScore}-${p.homeScore}</span>
+            <span class="opacity-70 ml-1">${p.homeWinPct}% H</span>
+            <div class="text-[9px] opacity-55">${p.model || ''} • ${p.source || ''}</div>
+          </td>`;
         }).join('');
         return `<tr class="hover:bg-white/5 cursor-pointer" onclick="openGameDrawer('${id}')"><td class="py-2 px-3 font-semibold">${g.date} • ${g.away} @ ${g.home}</td>${cols}</tr>`;
       }).join('');
@@ -1278,6 +1327,10 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
             <div class="flex items-center justify-between text-xs font-bold">
               <span>✦ ${a.name}</span>
               <span style="color: var(--primary-bright);">${g.away} ${p.awayScore} – ${g.home} ${p.homeScore}</span>
+            </div>
+            <div class="flex items-center justify-between text-[10px] opacity-75">
+              <span>Model: <strong>${p.model || getActiveModelId()}</strong></span>
+              <span class="px-1.5 py-0.5 rounded bg-white/10">${p.source || 'AI'}</span>
             </div>
             <div class="flex items-center gap-3 text-[10px] opacity-80">
               <span>Home Win: <strong>${p.homeWinPct}%</strong></span>
@@ -1305,7 +1358,7 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
           </div>
 
           <div class="flex gap-2">
-            <button onclick="runPredictionsForScope('month', '${g.id}')" class="flex-1 metallic-btn rounded-xl py-2.5 text-xs cursor-pointer">Run AI Breakdown</button>
+            <button onclick="runPredictionsForScope('month', '${g.id}')" class="flex-1 metallic-btn rounded-xl py-2.5 text-xs cursor-pointer">Run ${getActiveModelId()}</button>
             <button onclick="runOfflineSimulation('month', '${g.id}')" class="rounded-xl px-3 py-2.5 text-xs font-bold border hover:bg-white/10 transition cursor-pointer" style="border-color: var(--border-subtle);">Quick Sim</button>
           </div>
 
@@ -1366,7 +1419,7 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
             });
           });
         }
-        localStorage.setItem('nhl_full_2627_games', JSON.stringify(games));
+        localStorage.setItem('nhl_v2_2627_games', JSON.stringify(games));
         document.getElementById('headerSyncBadge').textContent = `Synced ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
         updateKPIs();
         renderSeasonOverview();
@@ -1390,9 +1443,9 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
     }
 
     function exportJSON() {
-      const payload = JSON.stringify({ season: '2026-2027', exportedAt: new Date().toISOString(), games, predictionsByAlgo, algoWeights }, null, 2);
-      downloadFile(payload, 'nhl_2026_2027_full_season_backup.json', 'application/json');
-      showToast('Exported full-season .JSON backup!', 'success');
+      const payload = JSON.stringify({ season: '2026-2027', exportedAt: new Date().toISOString(), activeModel: getActiveModelId(), games, predictionsByAlgo, algoWeights }, null, 2);
+      downloadFile(payload, 'nhl_2026_2027_full_season_v2_backup.json', 'application/json');
+      showToast('Exported full-season v2 .JSON backup!', 'success');
     }
 
     function importJSON(e) {
@@ -1405,8 +1458,8 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
           if (Array.isArray(parsed.games)) games = parsed.games;
           if (parsed.predictionsByAlgo) predictionsByAlgo = parsed.predictionsByAlgo;
           if (parsed.algoWeights) algoWeights = parsed.algoWeights;
-          localStorage.setItem('nhl_full_2627_games', JSON.stringify(games));
-          localStorage.setItem('nhl_full_2627_preds', JSON.stringify(predictionsByAlgo));
+          localStorage.setItem('nhl_v2_2627_games', JSON.stringify(games));
+          localStorage.setItem('nhl_v2_2627_preds', JSON.stringify(predictionsByAlgo));
           updateKPIs(); renderSeasonOverview(); renderWeightSliders(); renderCalendar(); renderComparisonTable();
           showToast('Imported .JSON backup successfully!', 'success');
         } catch {
@@ -1418,7 +1471,7 @@ Games: ${JSON.stringify(targets.map(g => ({ id: g.id, date: g.date, away: g.away
 
     function exportICS(scope) {
       const target = scope === 'month' ? getFilteredMonthGames() : games;
-      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NHL 2026-2027 Full Season Calendar//EN'];
+      const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//NHL 2026-2027 Full Season Calendar v2//EN'];
       target.forEach(g => {
         const dt = g.date.replace(/-/g, '');
         lines.push('BEGIN:VEVENT', `UID:${g.id}@nhl2627`, `DTSTART;VALUE=DATE:${dt}`,
