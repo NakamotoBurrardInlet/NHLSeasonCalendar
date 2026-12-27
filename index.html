@@ -230,12 +230,19 @@
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 items-end">
         <div class="space-y-1">
           <label class="text-[10px] font-bold uppercase tracking-wider opacity-80">CORS Proxy Route</label>
-          <select id="corsProxySelect" onchange="toggleCustomProxyInput()" class="w-full rounded-xl px-3 py-2 text-xs bg-black/50 border focus:outline-none" style="border-color: var(--border-subtle);">
-            <option value="corsproxy" class="bg-slate-900">CorsProxy.io (Recommended)</option>
-            <option value="allorigins" class="bg-slate-900">AllOrigins Raw Proxy</option>
+          <select id="corsProxySelect" onchange="toggleCustomProxyInput(); localStorage.setItem('nhl_live_proxy_mode', this.value);" class="w-full rounded-xl px-3 py-2 text-xs bg-black/50 border focus:outline-none" style="border-color: var(--border-subtle);">
+            <option value="auto" class="bg-slate-900">Auto-Rotate (Recommended Fallback Chain)</option>
+            <option value="corsproxy" class="bg-slate-900">CorsProxy.io (?url=)</option>
+            <option value="allorigins_raw" class="bg-slate-900">AllOrigins Raw Proxy</option>
+            <option value="allorigins_get" class="bg-slate-900">AllOrigins JSON Wrapper</option>
+            <option value="codetabs" class="bg-slate-900">CodeTabs Proxy</option>
             <option value="direct" class="bg-slate-900">Direct (No Proxy)</option>
             <option value="custom" class="bg-slate-900">Custom Proxy URL...</option>
           </select>
+        </div>
+        <div class="space-y-1 hidden" id="customProxyWrap">
+          <label class="text-[10px] font-bold uppercase tracking-wider opacity-80">Custom Proxy Prefix</label>
+          <input type="text" id="customProxyUrl" oninput="localStorage.setItem('nhl_live_custom_proxy', this.value.trim())" placeholder="http://localhost:8080/" class="w-full rounded-xl px-3 py-2 text-xs bg-black/50 border focus:outline-none" style="border-color: var(--border-subtle);" />
         </div>
         <div class="space-y-1 hidden" id="customProxyWrap">
           <label class="text-[10px] font-bold uppercase tracking-wider opacity-80">Custom Proxy Prefix</label>
@@ -642,6 +649,11 @@
       if (sm) document.getElementById('geminiModelSelect').value = sm;
       const sc = localStorage.getItem('nhl_live_custom_model');
       if (sc) document.getElementById('customModelInput').value = sc;
+      const savedProxyMode = localStorage.getItem('nhl_live_proxy_mode') || 'auto';
+      document.getElementById('corsProxySelect').value = savedProxyMode;
+      const savedCustomProxy = localStorage.getItem('nhl_live_custom_proxy') || '';
+      document.getElementById('customProxyUrl').value = savedCustomProxy;
+      toggleCustomProxyInput();
 
       populateSelectors();
       renderQuickChips();
@@ -746,17 +758,63 @@
     }
 
     /* =====================================================================
-       REAL NHL WEB API ENGINE (Standings, Club Schedule, Score, Gamecenter)
+       RESILIENT NHL WEB API ENGINE (Auto-Rotate Multi-Proxy + Timeout)
        ===================================================================== */
-    function buildProxiedUrl(targetUrl) {
-      const mode = document.getElementById('corsProxySelect').value;
-      if (mode === 'direct') return targetUrl;
-      if (mode === 'allorigins') return `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`;
-      if (mode === 'custom') {
-        const p = document.getElementById('customProxyUrl').value.trim();
-        return p ? `${p}${encodeURIComponent(targetUrl)}` : targetUrl;
+    function getProxyCandidates(targetUrl) {
+      const customPrefix = (document.getElementById('customProxyUrl').value || localStorage.getItem('nhl_live_custom_proxy') || '').trim();
+      const map = {
+        direct: { name: 'Direct', url: targetUrl, unwrapAllOrigins: false },
+        corsproxy: { name: 'CorsProxy.io', url: `https://corsproxy.io/?url=${encodeURIComponent(targetUrl)}`, unwrapAllOrigins: false },
+        allorigins_raw: { name: 'AllOrigins Raw', url: `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`, unwrapAllOrigins: false },
+        allorigins_get: { name: 'AllOrigins Get', url: `https://api.allorigins.win/get?url=${encodeURIComponent(targetUrl)}`, unwrapAllOrigins: true },
+        codetabs: { name: 'CodeTabs', url: `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`, unwrapAllOrigins: false }
+      };
+      if (customPrefix) {
+        map.custom = { name: 'Custom Proxy', url: `${customPrefix}${encodeURIComponent(targetUrl)}`, unwrapAllOrigins: false };
       }
-      return `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`;
+
+      const mode = document.getElementById('corsProxySelect').value || 'auto';
+      const defaultOrder = ['direct', 'corsproxy', 'allorigins_raw', 'allorigins_get', 'codetabs'];
+      const order = mode === 'auto'
+        ? (customPrefix ? ['custom', ...defaultOrder] : defaultOrder)
+        : [mode, ...defaultOrder.filter(k => k !== mode)];
+
+      return order.map(k => map[k]).filter(Boolean);
+    }
+
+    async function fetchNHL(endpoint, timeoutMs = 8000) {
+      const targetUrl = endpoint.startsWith('http') ? endpoint : `https://api-web.nhle.com/v1/${endpoint.replace(/^\/+/, '')}`;
+      const candidates = getProxyCandidates(targetUrl);
+      const errors = [];
+
+      for (const candidate of candidates) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          setSyncState(true, `Trying ${candidate.name}...`);
+          const res = await fetch(candidate.url, { signal: controller.signal, cache: 'no-store' });
+          clearTimeout(timer);
+          if (!res.ok) {
+            errors.push(`${candidate.name}: HTTP ${res.status}`);
+            continue;
+          }
+          const rawText = await res.text();
+          let data = JSON.parse(rawText);
+          if (candidate.unwrapAllOrigins) {
+            if (!data || typeof data.contents !== 'string') {
+              errors.push(`${candidate.name}: empty wrapper`);
+              continue;
+            }
+            data = JSON.parse(data.contents);
+          }
+          return { data, proxyName: candidate.name };
+        } catch (err) {
+          clearTimeout(timer);
+          const reason = err.name === 'AbortError' ? 'timeout (8s)' : err.message;
+          errors.push(`${candidate.name}: ${reason}`);
+        }
+      }
+      throw new Error(`All proxies failed (${errors.join(' | ')})`);
     }
 
     function setSyncState(isSyncing, label) {
@@ -796,11 +854,9 @@
     }
 
     async function fetchStandingsNow() {
-      setSyncState(true);
+      setSyncState(true, 'Syncing live standings...');
       try {
-        const res = await fetch(buildProxiedUrl('https://api-web.nhle.com/v1/standings/now'));
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
+        const { data, proxyName } = await fetchNHL('standings/now');
         (data.standings || []).forEach(s => {
           const code = s.teamAbbrev?.default;
           if (!code) return;
@@ -822,11 +878,47 @@
         localStorage.setItem('nhl_live_standings_v1', JSON.stringify(standings));
         updateBanner();
         if (viewMode === 'standings') renderCalendar();
-        setSyncState(false, `Standings synced ${new Date().toLocaleTimeString()}`);
-        showToast('Live NHL standings updated!', 'success');
+        setSyncState(false, `Standings synced via ${proxyName} • ${new Date().toLocaleTimeString()}`);
+        showToast(`Live NHL standings updated via ${proxyName}!`, 'success');
       } catch (err) {
-        setSyncState(false);
-        showToast(`Standings sync failed (${err.message}). Try switching CORS proxy.`, 'error');
+        setSyncState(false, `Standings failed • Using cached data`);
+        showToast(`${err.message}. Keeping verified cached standings.`, 'error');
+      }
+    }
+
+    async function fetchScoreByDate(dateOverride) {
+      const date = dateOverride || document.getElementById('apiDateInput').value || '2026-12-26';
+      setSyncState(true, `Syncing scores (${date})...`);
+      try {
+        const { data, proxyName } = await fetchNHL(`score/${date}`);
+        const list = data.games || [];
+        list.forEach(ag => ingestApiGame(ag, date));
+        localStorage.setItem('nhl_live_games_v1', JSON.stringify(games));
+        updateBanner();
+        renderCalendar();
+        setSyncState(false, `Scores (${date}) synced via ${proxyName} • ${new Date().toLocaleTimeString()}`);
+        showToast(`Synced ${list.length} real game(s) for ${date} via ${proxyName}!`, 'success');
+      } catch (err) {
+        setSyncState(false, `Score sync failed • Using cached data`);
+        showToast(`${err.message}. Keeping verified cached schedule.`, 'error');
+      }
+    }
+
+    async function fetchClubSchedule(clubOverride) {
+      const club = clubOverride || document.getElementById('apiClubSelect').value || 'VGK';
+      setSyncState(true, `Loading ${club} 2026–27 schedule...`);
+      try {
+        const { data, proxyName } = await fetchNHL(`club-schedule-season/${club}/20262027`);
+        const list = data.games || [];
+        list.forEach(ag => ingestApiGame(ag, ag.gameDate));
+        localStorage.setItem('nhl_live_games_v1', JSON.stringify(games));
+        updateBanner();
+        renderCalendar();
+        setSyncState(false, `${club} (${list.length} games) via ${proxyName}`);
+        showToast(`Downloaded ${list.length} real ${club} games via ${proxyName}!`, 'success');
+      } catch (err) {
+        setSyncState(false, `${club} schedule failed • Using cached data`);
+        showToast(`${err.message}. Keeping cached schedule (you can also import a .JSON file).`, 'error');
       }
     }
 
@@ -1139,19 +1231,20 @@
 
       if (g.gameId) {
         try {
-          const res = await fetch(buildProxiedUrl(`https://api-web.nhle.com/v1/gamecenter/${g.gameId}/landing`));
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const d = await res.json();
+          const { data: d, proxyName } = await fetchNHL(`gamecenter/${g.gameId}/landing`);
           const goals = (d.summary?.scoring || []).flatMap(per => (per.goals || []).map(gl => `<li><strong>P${per.periodDescriptor?.number}</strong> ${gl.timeInPeriod} — ${gl.teamAbbrev?.default} ${gl.name?.default || ''}</li>`)).join('');
           const stars = (d.summary?.threeStars || []).map(st => `<span>#${st.star} ${st.name?.default || st.name}</span>`).join(' • ');
           document.getElementById('gamecenterBox').innerHTML = `
-            <div class="font-bold uppercase tracking-wider text-[10px] mb-1.5" style="color:var(--primary);">Real Gamecenter Summary</div>
+            <div class="flex items-center justify-between mb-1.5">
+              <div class="font-bold uppercase tracking-wider text-[10px]" style="color:var(--primary);">Real Gamecenter Summary</div>
+              <span class="text-[9px] opacity-60">via ${proxyName}</span>
+            </div>
             <div class="mb-1">Shots on Goal: <strong>${g.away} ${d.awayTeam?.sog ?? '—'}</strong> – <strong>${g.home} ${d.homeTeam?.sog ?? '—'}</strong></div>
             ${goals ? `<ul class="space-y-0.5 text-[11px] opacity-85 mb-2">${goals}</ul>` : '<div class="opacity-65">No goals recorded yet.</div>'}
             ${stars ? `<div class="text-[11px] opacity-80">Three Stars: ${stars}</div>` : ''}
           `;
-        } catch {
-          document.getElementById('gamecenterBox').textContent = 'Gamecenter endpoint unreachable via current CORS proxy.';
+        } catch (err) {
+          document.getElementById('gamecenterBox').textContent = `Gamecenter unreachable (${err.message}).`;
         }
       }
     }
